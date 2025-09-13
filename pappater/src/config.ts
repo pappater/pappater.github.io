@@ -15,8 +15,8 @@ export const data = [
   },
   {
     title: "portfolio",
-    desc: "[in-progress] includes tech, art, music and stuff i do",
-    url: "https://pappater.github.io/docs/",
+    desc: "includes tech, art, music and stuff i do",
+    url: "https://pappater.github.io/portfolio/",
   },
 ];
 

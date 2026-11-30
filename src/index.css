@@ -1,0 +1,114 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: 'Playfair Display', Georgia, serif;
+    --font-sans: 'Archivo', system-ui, -apple-system, sans-serif;
+    --font-mono: 'Space Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    color-scheme: light;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #ffffff;
+    color: #090a08;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background-color: #090a08;
+    color: #ffffff;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-sans-ui {
+  font-family: var(--font-sans);
+}
+
+.font-mono-code {
+  font-family: var(--font-mono);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes ink-sway {
+  0%,
+  100% {
+    transform: rotate(-2deg);
+  }
+  50% {
+    transform: rotate(2deg);
+  }
+}
+
+@keyframes ink-twitch {
+  0%,
+  84%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  88% {
+    transform: translate(1.2px, -1px) rotate(1.4deg);
+  }
+  94% {
+    transform: translate(-1px, 0.8px) rotate(-1.4deg);
+  }
+}
+
+@keyframes ink-blink {
+  0%,
+  88%,
+  100% {
+    transform: scaleY(1);
+  }
+  93% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes ink-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ink-sway {
+  animation: ink-sway 4.4s ease-in-out infinite;
+}
+
+.ink-twitch {
+  animation: ink-twitch 3.8s ease-in-out infinite;
+}
+
+.ink-blink {
+  animation: ink-blink 4.8s ease-in-out infinite;
+}
+
+.ink-spin {
+  animation: ink-spin 14s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

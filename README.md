@@ -1,9 +1,20 @@
-# pappater.github.io
+<div align="center">
+<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
+</div>
 
--Pappater project created in node version v20.15.0
--The template is created using CRA (create-react-app) with typescript
--This repo has to branch, main and gh-pages.
--For development, checkout main, navigate to pappater folder, do the change and execte
-npm run deploy
--This will deploy the changes to pappater.github.io
--Push the changes to main branch only. Ignore the gh-pages.
+# Run and deploy your AI Studio app
+
+This contains everything you need to run your app locally.
+
+View your app in AI Studio: https://ai.studio/apps/156736ca-416a-44ad-8c8c-3e1a7c2010c5
+
+## Run Locally
+
+**Prerequisites:**  Node.js
+
+
+1. Install dependencies:
+   `npm install`
+2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
+3. Run the app:
+   `npm run dev`

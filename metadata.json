@@ -1,0 +1,6 @@
+{
+  "name": "pappater — Halftone Study",
+  "description": "Interactive halftone and glowing ASCII silhouette study of twelve animals for pappater.github.io, linking to pappater.github.io/notes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

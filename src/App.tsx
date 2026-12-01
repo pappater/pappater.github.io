@@ -1,7 +1,13 @@
 import { ArrowUpRight, BookOpen, Download, X } from 'lucide-react';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { InkedWall } from './components/InkedWall';
-import { ARCHIVE_ENTRIES, BOOK_META, INK_HOTSPOTS, type ArchiveEntry } from './data/sketchNotes';
+import {
+  ARCHIVE_ENTRIES,
+  BOOKS,
+  INK_HOTSPOTS,
+  TOTAL_BOOK_PAGES,
+  type ArchiveEntry,
+} from './data/sketchNotes';
 
 type SourceFilter = 'all' | 'ux' | 'book' | 'notes';
 
@@ -10,6 +16,7 @@ export default function App() {
   const [clearSignal, setClearSignal] = useState(0);
   const [hasUserInk, setHasUserInk] = useState(false);
   const [indexOpen, setIndexOpen] = useState(false);
+  const [booksOpen, setBooksOpen] = useState(false);
   const [sourceFilter, setSourceFilter] = useState<SourceFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [previewEntry, setPreviewEntry] = useState<ArchiveEntry | null>(null);
@@ -38,6 +45,42 @@ export default function App() {
     setHasUserInk(next);
   }, []);
 
+  const toggleBooks = useCallback(() => {
+    setBooksOpen((prev) => {
+      const next = !prev;
+      if (next) setIndexOpen(false);
+      return next;
+    });
+  }, []);
+
+  const openBooksFromWall = useCallback(() => {
+    setIndexOpen(false);
+    setBooksOpen(true);
+  }, []);
+
+  const toggleIndex = useCallback(() => {
+    setIndexOpen((prev) => {
+      const next = !prev;
+      if (next) setBooksOpen(false);
+      return next;
+    });
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (previewEntry) {
+        setPreviewEntry(null);
+      } else if (booksOpen) {
+        setBooksOpen(false);
+      } else if (indexOpen) {
+        setIndexOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [previewEntry, booksOpen, indexOpen]);
+
   return (
     <div className="min-h-[100dvh] w-full flex flex-col justify-between bg-[#FFFFFF] text-[#090A08]">
       {/* FULL-BLEED RESPONSIVE NEO-EXPRESSIONIST INK WALL (PAPPATER© INKED INSIDE) */}
@@ -47,44 +90,113 @@ export default function App() {
           onSelectHotspot={setActiveId}
           clearSignal={clearSignal}
           onUserDrawChange={handleUserDrawChange}
+          onOpenBooks={openBooksFromWall}
         />
       </main>
 
-      {/* EXPANDABLE ARCHIVE READER DRAWER (23 UX PLATES + 138P BOOK + 74 NOTES) */}
+      {/* UNIFIED BOOKS LIST WITH DOWNLOAD OPTIONS (TRIGGERED BY ONE BUTTON) */}
+      {booksOpen && (
+        <section
+          id="books-download-panel"
+          aria-label="Books list and PDF downloads"
+          className="fixed inset-x-0 bottom-[84px] sm:bottom-[66px] z-30 max-h-[72dvh] overflow-y-auto bg-[#FFFFFF] border-t-2 border-[#090A08]"
+        >
+          <div className="max-w-4xl mx-auto px-4 sm:px-8 py-5 space-y-4">
+            <div className="flex items-center justify-between gap-4 pb-3 border-b-2 border-[#090A08]">
+              <div>
+                <div className="font-mono-code text-[11px] font-bold uppercase text-[#090A08]/65 tabular-nums">
+                  {BOOKS.length} VOLUMES · {TOTAL_BOOK_PAGES} PAGES TOTAL
+                </div>
+                <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#090A08]">
+                  Books by pappater
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setBooksOpen(false)}
+                aria-label="Close books list"
+                className="inline-flex items-center justify-center px-3 py-2 min-h-[40px] border-[1.5px] border-[#090A08] font-mono-code text-xs font-bold uppercase hover:bg-[#090A08] hover:text-[#FFFFFF] transition-colors cursor-pointer shrink-0"
+              >
+                <X className="w-4 h-4 stroke-[2.4]" aria-hidden="true" />
+              </button>
+            </div>
+
+            <ul className="divide-y-[1.5px] divide-[#090A08] border-[1.5px] border-[#090A08]">
+              {BOOKS.map((book) => (
+                <li
+                  key={book.id}
+                  className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#FFFFFF]"
+                >
+                  <div className="space-y-1.5 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2 font-mono-code text-[11px] font-bold uppercase text-[#090A08]/70 tabular-nums">
+                      <span className="text-[#090A08]">{book.part}</span>
+                      <span aria-hidden="true">·</span>
+                      <span>{book.pages} PAGES</span>
+                      <span aria-hidden="true">·</span>
+                      <span>{book.sizeLabel}</span>
+                    </div>
+                    <h3 className="font-display text-xl font-bold text-[#090A08] leading-snug">
+                      {book.title}
+                    </h3>
+                    <p className="font-sans-ui text-xs sm:text-sm text-[#090A08]/85 max-w-2xl">
+                      {book.subtitle}
+                    </p>
+                    <p className="font-display italic text-xs text-[#090A08]/75">
+                      {book.epigraph} <span className="not-italic font-mono-code text-[10px] uppercase">— {book.epigraphSource}</span>
+                    </p>
+                  </div>
+
+                  <a
+                    href={book.pdfUrl}
+                    download={book.filename}
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[42px] bg-[#090A08] text-[#FFFFFF] font-mono-code text-xs font-bold uppercase tracking-wider hover:bg-[#222222] transition-colors whitespace-nowrap shrink-0 tabular-nums focus-visible:outline-2 focus-visible:outline-[#090A08] focus-visible:outline-offset-2"
+                  >
+                    <Download className="w-3.5 h-3.5 stroke-[2.4]" aria-hidden="true" />
+                    <span>Download PDF ({book.pages}p)</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
+
+      {/* EXPANDABLE ARCHIVE READER DRAWER (PT. 1 + PT. 2 BOOKS + NOTES + UX PLATES) */}
       {indexOpen && (
         <section
           id="archive-index-drawer"
-          aria-label="Archive of a clueless man, UX plates, and notes index"
+          aria-label="Archive of a clueless man Parts 1 and 2, UX plates, and notes index"
           className="fixed inset-x-0 bottom-[84px] sm:bottom-[66px] z-30 max-h-[74dvh] overflow-y-auto bg-[#FFFFFF] border-t-2 border-[#090A08]"
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-8 py-5 space-y-5">
-            {/* BOOK HEADER & DIRECT PDF DOWNLOAD */}
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b-2 border-[#090A08]">
               <div className="space-y-1">
                 <div className="flex flex-wrap items-center gap-2 font-mono-code text-[11px] font-bold uppercase text-[#090A08]/70 tabular-nums">
-                  <span>{BOOK_META.pages} PAGES</span>
+                  <span>{TOTAL_BOOK_PAGES} PAGES ({BOOKS.length} BOOKS)</span>
                   <span aria-hidden="true">·</span>
-                  <span>{BOOK_META.sizeLabel}</span>
-                  <span aria-hidden="true">·</span>
-                  <span>75% BOOK / 25% NOTES &amp; UX</span>
+                  <span>75% BOOKS / 25% NOTES &amp; UX</span>
                 </div>
                 <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#090A08]">
-                  {BOOK_META.title}
+                  Archive of a clueless man — Pt. 1 &amp; Pt. 2
                 </h2>
                 <p className="font-sans-ui text-xs sm:text-sm text-[#090A08]/85 max-w-2xl">
-                  <span className="italic">{BOOK_META.epigraph}</span> — {BOOK_META.subtitle}
+                  <span className="italic">{BOOKS[0].epigraph}</span> /{' '}
+                  <span className="italic">{BOOKS[1].epigraph}</span>
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-                <a
-                  href={BOOK_META.pdfUrl}
-                  download={BOOK_META.filename}
-                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[42px] bg-[#090A08] text-[#FFFFFF] font-mono-code text-xs font-bold uppercase tracking-wider hover:bg-[#222222] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#090A08] focus-visible:outline-offset-2"
-                >
-                  <Download className="w-3.5 h-3.5 stroke-[2.4]" aria-hidden="true" />
-                  <span>Download Full Book PDF (138p · 36 MB)</span>
-                </a>
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                {BOOKS.map((book) => (
+                  <a
+                    key={book.id}
+                    href={book.pdfUrl}
+                    download={book.filename}
+                    className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 min-h-[42px] bg-[#090A08] text-[#FFFFFF] font-mono-code text-xs font-bold uppercase tracking-wider hover:bg-[#222222] transition-colors whitespace-nowrap shrink-0 tabular-nums focus-visible:outline-2 focus-visible:outline-[#090A08] focus-visible:outline-offset-2"
+                  >
+                    <Download className="w-3.5 h-3.5 stroke-[2.4]" aria-hidden="true" />
+                    <span>{book.part} ({book.pages}p)</span>
+                  </a>
+                ))}
                 <button
                   type="button"
                   onClick={() => setIndexOpen(false)}
@@ -105,7 +217,7 @@ export default function App() {
                     tab === 'all'
                       ? `All (${ARCHIVE_ENTRIES.length})`
                       : tab === 'book'
-                        ? `Book · 138p (${ARCHIVE_ENTRIES.filter((e) => e.source === 'book').length})`
+                        ? `Books · ${TOTAL_BOOK_PAGES}p (${ARCHIVE_ENTRIES.filter((e) => e.source === 'book').length})`
                         : tab === 'notes'
                           ? `Notes (${ARCHIVE_ENTRIES.filter((e) => e.source === 'notes').length})`
                           : `UX Plates (${ARCHIVE_ENTRIES.filter((e) => e.source === 'ux').length})`;
@@ -131,7 +243,7 @@ export default function App() {
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search Oralis, Enclume, Koi, Irbit, Panruti..."
+                placeholder="Search Clay, Jasmine, Netravathi, Koi, Irbit..."
                 aria-label="Search UX plates, book chapters, and notes"
                 className="w-full sm:w-80 px-3 py-1.5 min-h-[36px] border-[1.5px] border-[#090A08] bg-[#FFFFFF] text-[#090A08] placeholder:text-[#090A08]/45 font-mono-code text-xs focus-visible:outline-2 focus-visible:outline-[#090A08] focus-visible:outline-offset-2"
               />
@@ -196,7 +308,7 @@ export default function App() {
         </section>
       )}
 
-      {/* CLEAN LIGHTBOX FOR INSPECTING ANY OF THE 23 UX POSTERS */}
+      {/* CLEAN LIGHTBOX FOR INSPECTING UX POSTERS */}
       {previewEntry && previewEntry.imageUrl && (
         <div
           role="dialog"
@@ -241,7 +353,7 @@ export default function App() {
         </div>
       )}
 
-      {/* PINNED ARCHIVAL MARGIN STRIP: ACTIVE CONTEXT + BOOK PDF DOWNLOAD + /NOTES LINK */}
+      {/* PINNED ARCHIVAL MARGIN STRIP: ACTIVE CONTEXT + SINGLE BOOKS LIST BUTTON + /NOTES LINK */}
       <footer className="sticky bottom-0 z-30 w-full bg-[#FFFFFF] border-t-2 border-[#090A08]">
         <div className="w-full px-4 sm:px-6 py-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
           <div className="min-w-0 flex-1 space-y-0.5">
@@ -268,7 +380,7 @@ export default function App() {
 
             <button
               type="button"
-              onClick={() => setIndexOpen((prev) => !prev)}
+              onClick={toggleIndex}
               aria-expanded={indexOpen}
               aria-controls="archive-index-drawer"
               className={`inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[40px] border-[1.5px] border-[#090A08] font-mono-code text-xs font-bold uppercase transition-colors cursor-pointer whitespace-nowrap shrink-0 tabular-nums focus-visible:outline-2 focus-visible:outline-[#090A08] focus-visible:outline-offset-2 ${
@@ -281,14 +393,20 @@ export default function App() {
               <span>{indexOpen ? 'Close Index' : `Book & UX (${ARCHIVE_ENTRIES.length})`}</span>
             </button>
 
-            <a
-              href={BOOK_META.pdfUrl}
-              download={BOOK_META.filename}
-              className="inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[40px] border-[1.5px] border-[#090A08] bg-[#FFFFFF] text-[#090A08] font-mono-code text-xs font-bold uppercase hover:bg-[#090A08] hover:text-[#FFFFFF] transition-colors whitespace-nowrap shrink-0 tabular-nums focus-visible:outline-2 focus-visible:outline-[#090A08] focus-visible:outline-offset-2"
+            <button
+              type="button"
+              onClick={toggleBooks}
+              aria-expanded={booksOpen}
+              aria-controls="books-download-panel"
+              className={`inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[40px] border-[1.5px] border-[#090A08] font-mono-code text-xs font-bold uppercase transition-colors cursor-pointer whitespace-nowrap shrink-0 tabular-nums focus-visible:outline-2 focus-visible:outline-[#090A08] focus-visible:outline-offset-2 ${
+                booksOpen
+                  ? 'bg-[#090A08] text-[#FFFFFF]'
+                  : 'bg-[#FFFFFF] text-[#090A08] hover:bg-[#090A08] hover:text-[#FFFFFF]'
+              }`}
             >
               <Download className="w-3.5 h-3.5 stroke-[2.2]" aria-hidden="true" />
-              <span>Book PDF (138p)</span>
-            </a>
+              <span>{booksOpen ? 'Close Books' : `Books (${BOOKS.length})`}</span>
+            </button>
 
             <a
               href="https://pappater.github.io/notes"
